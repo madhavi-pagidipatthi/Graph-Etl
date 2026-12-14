@@ -1,0 +1,8 @@
+{
+  "name": "Graph ETL",
+  "description": "Schema-agnostic data integration workbench for heterogeneous PostgreSQL, MongoDB, and Neo4j databases using semantic embeddings, vector similarity search, LLM ranking, human verification, and Knowledge Graph alignment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

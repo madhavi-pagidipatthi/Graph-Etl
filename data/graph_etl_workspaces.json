@@ -1,0 +1,3745 @@
+{
+  "activeWorkspaceId": "university_students",
+  "workspaces": {
+    "university_students": {
+      "workspaceId": "university_students",
+      "workspaceName": "University Student Integration",
+      "description": "Integrates heterogeneous student records across PostgreSQL (Registrar), MongoDB (LMS), and Neo4j (Campus Graph) into a unified student profile.",
+      "confidenceThreshold": 0.53,
+      "sources": [
+        {
+          "id": "pg_registrar",
+          "name": "Registrar PostgreSQL",
+          "type": "postgresql",
+          "connectionUri": "postgresql://registrar-db.campus.edu:5432/academic_core",
+          "description": "Relational SQL schema holding official student enrollment and GPA tables.",
+          "connected": true,
+          "rawSchemaText": "CREATE TABLE students (\n  student_id VARCHAR(20) PRIMARY KEY,\n  student_name VARCHAR(120) NOT NULL,\n  student_email VARCHAR(160) UNIQUE NOT NULL,\n  dob DATE,\n  dept_code VARCHAR(32) NOT NULL,\n  gpa_score NUMERIC(4,2),\n  enrolled_on TIMESTAMP NOT NULL\n);",
+          "sampleRecords": [
+            {
+              "student_id": "STU-1001",
+              "student_name": "Aarav Sharma",
+              "student_email": "aarav.sharma@campus.edu",
+              "dob": "2003-05-14",
+              "dept_code": "CSE",
+              "gpa_score": 8.92,
+              "enrolled_on": "2022-08-18T09:00:00Z"
+            },
+            {
+              "student_id": "STU-1002",
+              "student_name": "Meera Krishnan",
+              "student_email": "meera.k@campus.edu",
+              "dob": "2003-11-02",
+              "dept_code": "ECE",
+              "gpa_score": 9.15,
+              "enrolled_on": "2022-08-19T10:30:00Z"
+            },
+            {
+              "student_id": "STU-1003",
+              "student_name": "Rohan Deshmukh",
+              "student_email": "rohan.d@campus.edu",
+              "dob": "2002-07-29",
+              "dept_code": "AI&DS",
+              "gpa_score": 8.45,
+              "enrolled_on": "2021-08-21T08:45:00Z"
+            },
+            {
+              "student_id": "STU-1004",
+              "student_name": "Ananya Verma",
+              "student_email": "ananya.verma@campus.edu",
+              "dob": "2004-01-19",
+              "dept_code": "CSE",
+              "gpa_score": 9.38,
+              "enrolled_on": "2023-08-15T11:15:00Z"
+            },
+            {
+              "student_id": "STU-1005",
+              "student_name": "Vikram Nair",
+              "student_email": "vikram.nair@campus.edu",
+              "dob": "2003-03-08",
+              "dept_code": "IT",
+              "gpa_score": 7.98,
+              "enrolled_on": "2022-08-20T09:20:00Z"
+            }
+          ]
+        },
+        {
+          "id": "mongo_lms",
+          "name": "LMS MongoDB",
+          "type": "mongodb",
+          "connectionUri": "mongodb+srv://lms-cluster.campus.edu/learning_portal",
+          "description": "NoSQL document collection storing student profiles, grades, and contact metadata.",
+          "connected": true,
+          "rawSchemaText": "{\n  \"collection\": \"learners\",\n  \"schema\": {\n    \"studentId\": \"string\",\n    \"name\": \"string\",\n    \"email_address\": \"string\",\n    \"birthDate\": \"string\",\n    \"department\": \"string\",\n    \"cumulative_grade\": \"number\",\n    \"registration_ts\": \"string\",\n    \"phone_contact\": \"string\"\n  }\n}",
+          "sampleRecords": [
+            {
+              "studentId": "STU-1001",
+              "name": "  aarav sharma ",
+              "email_address": "AARAV.SHARMA@CAMPUS.EDU",
+              "birthDate": "14-05-2003",
+              "department": "Computer Science & Engineering",
+              "cumulative_grade": 8.924,
+              "registration_ts": "2022-08-18",
+              "phone_contact": "+91 98401 22190"
+            },
+            {
+              "studentId": "STU-1002",
+              "name": "meera krishnan",
+              "email_address": "Meera.K@campus.edu ",
+              "birthDate": "02-11-2003",
+              "department": "Electronics & Communication",
+              "cumulative_grade": 9.151,
+              "registration_ts": "2022-08-19",
+              "phone_contact": "+91 98401 44512"
+            },
+            {
+              "studentId": "STU-1003",
+              "name": "Rohan Deshmukh",
+              "email_address": "rohan.d@campus.edu",
+              "birthDate": "29-07-2002",
+              "department": "AI & Data Science",
+              "cumulative_grade": 8.45,
+              "registration_ts": "2021-08-21",
+              "phone_contact": "+91 97110 88321"
+            },
+            {
+              "studentId": "STU-1006",
+              "name": "Siddharth Rao",
+              "email_address": "siddharth.rao@campus.edu",
+              "birthDate": "11-09-2003",
+              "department": "Computer Science & Engineering",
+              "cumulative_grade": 8.71,
+              "registration_ts": "2022-08-22",
+              "phone_contact": "+91 99002 55140"
+            }
+          ]
+        },
+        {
+          "id": "neo4j_campus",
+          "name": "Campus Neo4j Graph",
+          "type": "neo4j",
+          "connectionUri": "bolt://graph.campus.edu:7687/neo4j",
+          "description": "Property graph linking Scholar nodes to academic faculties and faculty advisors.",
+          "connected": true,
+          "rawSchemaText": "// Node Label: (:Scholar)\nCREATE CONSTRAINT scholar_id IF NOT EXISTS FOR (s:Scholar) REQUIRE s.StudentID IS UNIQUE;\n// Properties on (:Scholar):\n// StudentID: STRING (PRIMARY KEY)\n// fullName: STRING\n// email: STRING\n// yearOfBirth: INTEGER\n// faculty_name: STRING\n// cgpa: FLOAT\n// joinedAt: STRING\n// advisor_name: STRING\n// Relationship: (:Scholar)-[:ENROLLED_IN]->(:Program)",
+          "sampleRecords": [
+            {
+              "StudentID": "STU-1001",
+              "fullName": "Aarav Sharma",
+              "email": "aarav.sharma@campus.edu",
+              "yearOfBirth": 2003,
+              "faculty_name": "School of Computing",
+              "cgpa": 8.92,
+              "joinedAt": "2022-08-18",
+              "advisor_name": "Dr. Kavita Iyer"
+            },
+            {
+              "StudentID": "STU-1004",
+              "fullName": "Ananya Verma",
+              "email": "ananya.verma@campus.edu",
+              "yearOfBirth": 2004,
+              "faculty_name": "School of Computing",
+              "cgpa": 9.38,
+              "joinedAt": "2023-08-15",
+              "advisor_name": "Dr. Rajesh Menon"
+            },
+            {
+              "StudentID": "STU-1005",
+              "fullName": "Vikram Nair",
+              "email": "vikram.nair@campus.edu",
+              "yearOfBirth": 2003,
+              "faculty_name": "Information Technology",
+              "cgpa": 7.98,
+              "joinedAt": "2022-08-20",
+              "advisor_name": "Dr. Suresh Patel"
+            }
+          ]
+        }
+      ],
+      "targetEntityName": "Unified_Student_Record",
+      "targetFields": [
+        {
+          "id": "target.canonical_student_id",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "canonical_student_id",
+          "dataType": "string",
+          "description": "Canonical university-wide unique student identifier code (e.g., STU-1001).",
+          "required": true,
+          "isPrimaryKey": true
+        },
+        {
+          "id": "target.full_name",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "full_name",
+          "dataType": "string",
+          "description": "Complete legal or display name of the enrolled student.",
+          "required": true
+        },
+        {
+          "id": "target.primary_email",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "primary_email",
+          "dataType": "string",
+          "description": "Normalized institutional email address used for student communication.",
+          "required": true
+        },
+        {
+          "id": "target.date_of_birth",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "date_of_birth",
+          "dataType": "timestamp",
+          "description": "Student birth date or birth year standardized to ISO-8601 format.",
+          "required": false
+        },
+        {
+          "id": "target.academic_department",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "academic_department",
+          "dataType": "string",
+          "description": "Academic department, faculty, or engineering branch code/name.",
+          "required": true
+        },
+        {
+          "id": "target.grade_point_average",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "grade_point_average",
+          "dataType": "number",
+          "description": "Cumulative academic GPA or CGPA on a 4.0 or 10.0 scale.",
+          "required": false
+        },
+        {
+          "id": "target.enrollment_date",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "enrollment_date",
+          "dataType": "timestamp",
+          "description": "Date when the student matriculated or registered in the university.",
+          "required": false
+        },
+        {
+          "id": "target.contact_phone",
+          "entityName": "Unified_Student_Record",
+          "fieldName": "contact_phone",
+          "dataType": "string",
+          "description": "Primary mobile or telephone contact number for the student.",
+          "required": false
+        }
+      ],
+      "normalizedAttributes": [
+        {
+          "id": "pg_registrar.students.student_id",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_id",
+          "dataType": "string",
+          "rawType": "VARCHAR(20)",
+          "sampleValues": [
+            "STU-1001",
+            "STU-1002",
+            "STU-1003"
+          ],
+          "constraints": [
+            "PRIMARY KEY"
+          ],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: student_id (student id) | Type: string | Examples: STU-1001, STU-1002, STU-1003",
+          "groundTruthTargetId": "target.canonical_student_id",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0164,
+            0.0281,
+            0.0123,
+            -0.0322,
+            -0.0207,
+            -0.0017
+          ]
+        },
+        {
+          "id": "pg_registrar.students.student_name",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_name",
+          "dataType": "string",
+          "rawType": "VARCHAR(120)",
+          "sampleValues": [
+            "Aarav Sharma",
+            "Meera Krishnan",
+            "Rohan Deshmukh"
+          ],
+          "constraints": [
+            "NOT NULL"
+          ],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: student_name (student name) | Type: string | Examples: Aarav Sharma, Meera Krishnan, Rohan Deshmukh",
+          "groundTruthTargetId": "target.full_name",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0011,
+            0.0259,
+            0.0095,
+            -0.034,
+            -0.0039,
+            -0.0279
+          ]
+        },
+        {
+          "id": "pg_registrar.students.student_email",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_email",
+          "dataType": "string",
+          "rawType": "VARCHAR(160)",
+          "sampleValues": [
+            "aarav.sharma@campus.edu",
+            "meera.k@campus.edu",
+            "rohan.d@campus.edu"
+          ],
+          "constraints": [
+            "NOT NULL",
+            "UNIQUE"
+          ],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: student_email (student email) | Type: string | Examples: aarav.sharma@campus.edu, meera.k@campus.edu, rohan.d@campus.edu",
+          "groundTruthTargetId": "target.primary_email",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0016,
+            0.013,
+            0.0027,
+            -0.0331,
+            -0.0069,
+            -0.0157
+          ]
+        },
+        {
+          "id": "pg_registrar.students.dob",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "dob",
+          "dataType": "timestamp",
+          "rawType": "DATE",
+          "sampleValues": [
+            "2003-05-14",
+            "2003-11-02",
+            "2002-07-29"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: dob (dob) | Type: timestamp | Examples: 2003-05-14, 2003-11-02, 2002-07-29",
+          "groundTruthTargetId": "target.date_of_birth",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0015,
+            0.0208,
+            0.0095,
+            -0.0424,
+            -0.0266,
+            -0.0098
+          ]
+        },
+        {
+          "id": "pg_registrar.students.dept_code",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "dept_code",
+          "dataType": "string",
+          "rawType": "VARCHAR(32)",
+          "sampleValues": [
+            "CSE",
+            "ECE",
+            "AI&DS"
+          ],
+          "constraints": [
+            "NOT NULL"
+          ],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: dept_code (dept code) | Type: string | Examples: CSE, ECE, AI&DS",
+          "groundTruthTargetId": "target.academic_department",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0228,
+            0.0097,
+            0.0005,
+            -0.0379,
+            -0.0156,
+            -0.0136
+          ]
+        },
+        {
+          "id": "pg_registrar.students.gpa_score",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "gpa_score",
+          "dataType": "number",
+          "rawType": "NUMERIC(4,2)",
+          "sampleValues": [
+            "8.92",
+            "9.15",
+            "8.45"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: gpa_score (gpa score) | Type: number | Examples: 8.92, 9.15, 8.45",
+          "groundTruthTargetId": "target.grade_point_average",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0051,
+            0.0084,
+            0.015,
+            -0.0305,
+            -0.0114,
+            -0.0041
+          ]
+        },
+        {
+          "id": "pg_registrar.students.enrolled_on",
+          "sourceId": "pg_registrar",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "enrolled_on",
+          "dataType": "timestamp",
+          "rawType": "TIMESTAMP",
+          "sampleValues": [
+            "2022-08-18T09:00:00Z",
+            "2022-08-19T10:30:00Z",
+            "2021-08-21T08:45:00Z"
+          ],
+          "constraints": [
+            "NOT NULL"
+          ],
+          "semanticSummary": "Database: postgresql (Registrar PostgreSQL) | Entity: students | Attribute: enrolled_on (enrolled on) | Type: timestamp | Examples: 2022-08-18T09:00:00Z, 2022-08-19T10:30:00Z, 2021-08-21T08:45:00Z",
+          "groundTruthTargetId": "target.enrollment_date",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0137,
+            0.0175,
+            0.0162,
+            -0.0194,
+            -0.0045,
+            -0.0023
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.studentId",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "studentId",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "STU-1001",
+            "STU-1002",
+            "STU-1003"
+          ],
+          "constraints": [
+            "INDEXED"
+          ],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: studentId (student id) | Type: string | Examples: STU-1001, STU-1002, STU-1003",
+          "groundTruthTargetId": "target.canonical_student_id",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0257,
+            0.014,
+            -0.0039,
+            -0.0018,
+            -0.009,
+            -0.0071
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.name",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "name",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "aarav sharma",
+            "meera krishnan",
+            "Rohan Deshmukh"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: name (name) | Type: string | Examples: aarav sharma, meera krishnan, Rohan Deshmukh",
+          "groundTruthTargetId": "target.full_name",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0047,
+            0.0237,
+            0.0094,
+            0.0062,
+            -0.0119,
+            -0.0185
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.email_address",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "email_address",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "AARAV.SHARMA@CAMPUS.EDU",
+            "Meera.K@campus.edu",
+            "rohan.d@campus.edu"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: email_address (email address) | Type: string | Examples: AARAV.SHARMA@CAMPUS.EDU, Meera.K@campus.edu, rohan.d@campus.edu",
+          "groundTruthTargetId": "target.primary_email",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0048,
+            0.0102,
+            -0.0012,
+            -0.007,
+            -0.0216,
+            -0.0073
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.birthDate",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "birthDate",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "14-05-2003",
+            "02-11-2003",
+            "29-07-2002"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: birthDate (birth date) | Type: string | Examples: 14-05-2003, 02-11-2003, 29-07-2002",
+          "groundTruthTargetId": "target.date_of_birth",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.011,
+            0.0117,
+            0.0011,
+            -0.0153,
+            -0.0182,
+            -0.019
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.department",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "department",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Computer Science & Engineering",
+            "Electronics & Communication",
+            "AI & Data Science"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: department (department) | Type: string | Examples: Computer Science & Engineering, Electronics & Communication, AI & Data Science",
+          "groundTruthTargetId": "target.academic_department",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0099,
+            0.0011,
+            -0.0252,
+            -0.0048,
+            -0.0146,
+            -0.0174
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.cumulative_grade",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "cumulative_grade",
+          "dataType": "number",
+          "rawType": "NUMBER",
+          "sampleValues": [
+            "8.924",
+            "9.151",
+            "8.45"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: cumulative_grade (cumulative grade) | Type: number | Examples: 8.924, 9.151, 8.45",
+          "groundTruthTargetId": "target.grade_point_average",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0009,
+            -0.0121,
+            -0.0124,
+            -0.0035,
+            -0.0163,
+            -0.0044
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.registration_ts",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "registration_ts",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "2022-08-18",
+            "2022-08-19",
+            "2021-08-21"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: registration_ts (registration ts) | Type: string | Examples: 2022-08-18, 2022-08-19, 2021-08-21",
+          "groundTruthTargetId": "target.enrollment_date",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0167,
+            0.0005,
+            0.0003,
+            -0.002,
+            -0.024,
+            0.0013
+          ]
+        },
+        {
+          "id": "mongo_lms.learners.phone_contact",
+          "sourceId": "mongo_lms",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "phone_contact",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "+91 98401 22190",
+            "+91 98401 44512",
+            "+91 97110 88321"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (LMS MongoDB) | Entity: learners | Attribute: phone_contact (phone contact) | Type: string | Examples: +91 98401 22190, +91 98401 44512, +91 97110 88321",
+          "groundTruthTargetId": "target.contact_phone",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0254,
+            0.0002,
+            0.0003,
+            -0.0134,
+            -0.0126,
+            0.0107
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.StudentID",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "StudentID",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "STU-1001",
+            "STU-1004",
+            "STU-1005"
+          ],
+          "constraints": [
+            "PRIMARY KEY"
+          ],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: StudentID (student id) | Type: string | Examples: STU-1001, STU-1004, STU-1005",
+          "groundTruthTargetId": "target.canonical_student_id",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.009,
+            0.0318,
+            -0.0072,
+            -0.0115,
+            -0.0285,
+            -0.0086
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.fullName",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "fullName",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Aarav Sharma",
+            "Ananya Verma",
+            "Vikram Nair"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: fullName (full name) | Type: string | Examples: Aarav Sharma, Ananya Verma, Vikram Nair",
+          "groundTruthTargetId": "target.full_name",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0011,
+            0.0295,
+            0.0046,
+            -0.0016,
+            -0.0184,
+            -0.0252
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.email",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "email",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "aarav.sharma@campus.edu",
+            "ananya.verma@campus.edu",
+            "vikram.nair@campus.edu"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: email (email) | Type: string | Examples: aarav.sharma@campus.edu, ananya.verma@campus.edu, vikram.nair@campus.edu",
+          "groundTruthTargetId": "target.primary_email",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0039,
+            0.0231,
+            -0.0051,
+            -0.009,
+            -0.0276,
+            -0.0206
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.yearOfBirth",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "yearOfBirth",
+          "dataType": "integer",
+          "rawType": "INTEGER",
+          "sampleValues": [
+            "2003",
+            "2004"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: yearOfBirth (year of birth) | Type: integer | Examples: 2003, 2004",
+          "groundTruthTargetId": "target.date_of_birth",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0068,
+            0.0048,
+            -0.0164,
+            -0.0046,
+            -0.0263,
+            -0.0259
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.faculty_name",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "faculty_name",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "School of Computing",
+            "Information Technology"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: faculty_name (faculty name) | Type: string | Examples: School of Computing, Information Technology",
+          "groundTruthTargetId": "target.academic_department",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0005,
+            0.0211,
+            -0.0141,
+            -0.019,
+            -0.025,
+            -0.0302
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.cgpa",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "cgpa",
+          "dataType": "number",
+          "rawType": "FLOAT",
+          "sampleValues": [
+            "8.92",
+            "9.38",
+            "7.98"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: cgpa (cgpa) | Type: number | Examples: 8.92, 9.38, 7.98",
+          "groundTruthTargetId": "target.grade_point_average",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            -0.0058,
+            0.0133,
+            -0.0019,
+            -0.0118,
+            -0.0167,
+            -0.0054
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.joinedAt",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "joinedAt",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "2022-08-18",
+            "2023-08-15",
+            "2022-08-20"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: joinedAt (joined at) | Type: string | Examples: 2022-08-18, 2023-08-15, 2022-08-20",
+          "groundTruthTargetId": "target.enrollment_date",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0042,
+            0.0183,
+            0.0009,
+            -0.0139,
+            -0.0149,
+            -0.0174
+          ]
+        },
+        {
+          "id": "neo4j_campus.Scholar.advisor_name",
+          "sourceId": "neo4j_campus",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "advisor_name",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Dr. Kavita Iyer",
+            "Dr. Rajesh Menon",
+            "Dr. Suresh Patel"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Campus Neo4j Graph) | Entity: Scholar | Attribute: advisor_name (advisor name) | Type: string | Examples: Dr. Kavita Iyer, Dr. Rajesh Menon, Dr. Suresh Patel",
+          "groundTruthTargetId": "NO_MATCH",
+          "embeddingDimensions": 3072,
+          "embeddingPreview": [
+            0.0019,
+            0.0221,
+            -0.0101,
+            -0.0184,
+            -0.0227,
+            -0.0156
+          ]
+        }
+      ],
+      "matches": [
+        {
+          "id": "match_pg_registrar.students.student_id",
+          "sourceAttrId": "pg_registrar.students.student_id",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_id",
+          "targetFieldId": "target.canonical_student_id",
+          "targetFieldName": "canonical_student_id",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.7585
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6802
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6598
+            }
+          ],
+          "vectorSimilarity": 0.7585,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.909,
+          "rationale": "The field name student_id and sample values like STU-1001 directly match the canonical_student_id identifier format.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.canonical_student_id"
+        },
+        {
+          "id": "match_pg_registrar.students.student_name",
+          "sourceAttrId": "pg_registrar.students.student_name",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_name",
+          "targetFieldId": "target.full_name",
+          "targetFieldName": "full_name",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.full_name",
+              "targetFieldName": "full_name",
+              "vectorSimilarity": 0.7092
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6481
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.637
+            }
+          ],
+          "vectorSimilarity": 0.7092,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.8852,
+          "rationale": "The student_name attribute and properly cased sample values like Aarav Sharma map directly to full_name.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.full_name"
+        },
+        {
+          "id": "match_pg_registrar.students.student_email",
+          "sourceAttrId": "pg_registrar.students.student_email",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "student_email",
+          "targetFieldId": "target.primary_email",
+          "targetFieldName": "primary_email",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.7298
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6612
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6447
+            }
+          ],
+          "vectorSimilarity": 0.7298,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8989,
+          "rationale": "The student_email field and institutional email samples such as aarav.sharma@campus.edu match primary_email.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.primary_email"
+        },
+        {
+          "id": "match_pg_registrar.students.dob",
+          "sourceAttrId": "pg_registrar.students.dob",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "dob",
+          "targetFieldId": "target.date_of_birth",
+          "targetFieldName": "date_of_birth",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.7729
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.7052
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6387
+            }
+          ],
+          "vectorSimilarity": 0.7729,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.9075,
+          "rationale": "The dob timestamp field with ISO-8601 formatted dates like 2003-05-14 maps directly to date_of_birth.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.date_of_birth"
+        },
+        {
+          "id": "match_pg_registrar.students.dept_code",
+          "sourceAttrId": "pg_registrar.students.dept_code",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "dept_code",
+          "targetFieldId": "target.academic_department",
+          "targetFieldName": "academic_department",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.7529
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6808
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6551
+            }
+          ],
+          "vectorSimilarity": 0.7529,
+          "feedbackBoost": 0,
+          "llmScore": 0.97,
+          "combinedConfidence": 0.894,
+          "rationale": "The dept_code field with department codes like CSE and ECE matches academic_department.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.academic_department"
+        },
+        {
+          "id": "match_pg_registrar.students.gpa_score",
+          "sourceAttrId": "pg_registrar.students.gpa_score",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "gpa_score",
+          "targetFieldId": "target.grade_point_average",
+          "targetFieldName": "grade_point_average",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.grade_point_average",
+              "targetFieldName": "grade_point_average",
+              "vectorSimilarity": 0.7564
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6389
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6303
+            }
+          ],
+          "vectorSimilarity": 0.7564,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.9017,
+          "rationale": "The gpa_score numeric field with values like 8.92 and 9.15 directly represents grade_point_average.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.grade_point_average"
+        },
+        {
+          "id": "match_pg_registrar.students.enrolled_on",
+          "sourceAttrId": "pg_registrar.students.enrolled_on",
+          "sourceName": "Registrar PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "students",
+          "fieldName": "enrolled_on",
+          "targetFieldId": "target.enrollment_date",
+          "targetFieldName": "enrollment_date",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.7664
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6762
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6501
+            }
+          ],
+          "vectorSimilarity": 0.7664,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.9052,
+          "rationale": "The enrolled_on timestamp field with ISO-8601 values like 2022-08-18T09:00:00Z maps directly to enrollment_date.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.enrollment_date"
+        },
+        {
+          "id": "match_mongo_lms.learners.studentId",
+          "sourceAttrId": "mongo_lms.learners.studentId",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "studentId",
+          "targetFieldId": "target.canonical_student_id",
+          "targetFieldName": "canonical_student_id",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.7286
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6488
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6475
+            }
+          ],
+          "vectorSimilarity": 0.7286,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8985,
+          "rationale": "The studentId field and STU-1001 sample format match canonical_student_id.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.canonical_student_id"
+        },
+        {
+          "id": "match_mongo_lms.learners.name",
+          "sourceAttrId": "mongo_lms.learners.name",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "name",
+          "targetFieldId": "target.full_name",
+          "targetFieldName": "full_name",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.full_name",
+              "targetFieldName": "full_name",
+              "vectorSimilarity": 0.6832
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6057
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6013
+            }
+          ],
+          "vectorSimilarity": 0.6832,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.8761,
+          "rationale": "The name field represents full_name and requires title_case normalization for lowercase samples like aarav sharma.",
+          "transformationRule": "title_case",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.full_name"
+        },
+        {
+          "id": "match_mongo_lms.learners.email_address",
+          "sourceAttrId": "mongo_lms.learners.email_address",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "email_address",
+          "targetFieldId": "target.primary_email",
+          "targetFieldName": "primary_email",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.7132
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.631
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6236
+            }
+          ],
+          "vectorSimilarity": 0.7132,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8931,
+          "rationale": "The email_address field maps to primary_email and needs trim_lowercase for uppercase samples like AARAV.SHARMA@CAMPUS.EDU.",
+          "transformationRule": "trim_lowercase",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.primary_email"
+        },
+        {
+          "id": "match_mongo_lms.learners.birthDate",
+          "sourceAttrId": "mongo_lms.learners.birthDate",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "birthDate",
+          "targetFieldId": "target.date_of_birth",
+          "targetFieldName": "date_of_birth",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.7225
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6576
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6154
+            }
+          ],
+          "vectorSimilarity": 0.7225,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.8899,
+          "rationale": "The birthDate field maps to date_of_birth and requires parse_iso_date to convert DD-MM-YYYY samples like 14-05-2003.",
+          "transformationRule": "parse_iso_date",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.date_of_birth"
+        },
+        {
+          "id": "match_mongo_lms.learners.department",
+          "sourceAttrId": "mongo_lms.learners.department",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "department",
+          "targetFieldId": "target.academic_department",
+          "targetFieldName": "academic_department",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.7622
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6413
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6251
+            }
+          ],
+          "vectorSimilarity": 0.7622,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.9038,
+          "rationale": "The department field with values like Computer Science & Engineering directly matches academic_department.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.academic_department"
+        },
+        {
+          "id": "match_mongo_lms.learners.cumulative_grade",
+          "sourceAttrId": "mongo_lms.learners.cumulative_grade",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "cumulative_grade",
+          "targetFieldId": "target.grade_point_average",
+          "targetFieldName": "grade_point_average",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.grade_point_average",
+              "targetFieldName": "grade_point_average",
+              "vectorSimilarity": 0.7295
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6189
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6146
+            }
+          ],
+          "vectorSimilarity": 0.7295,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.8923,
+          "rationale": "The cumulative_grade field maps to grade_point_average and needs round_numeric for three-decimal values like 8.924.",
+          "transformationRule": "round_numeric",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.grade_point_average"
+        },
+        {
+          "id": "match_mongo_lms.learners.registration_ts",
+          "sourceAttrId": "mongo_lms.learners.registration_ts",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "registration_ts",
+          "targetFieldId": "target.enrollment_date",
+          "targetFieldName": "enrollment_date",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.703
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6694
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6318
+            }
+          ],
+          "vectorSimilarity": 0.703,
+          "feedbackBoost": 0,
+          "llmScore": 0.97,
+          "combinedConfidence": 0.8765,
+          "rationale": "The registration_ts field with ISO-8601 date strings like 2022-08-18 maps directly to enrollment_date.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.enrollment_date"
+        },
+        {
+          "id": "match_mongo_lms.learners.phone_contact",
+          "sourceAttrId": "mongo_lms.learners.phone_contact",
+          "sourceName": "LMS MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "learners",
+          "fieldName": "phone_contact",
+          "targetFieldId": "target.contact_phone",
+          "targetFieldName": "contact_phone",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.contact_phone",
+              "targetFieldName": "contact_phone",
+              "vectorSimilarity": 0.7453
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.633
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.614
+            }
+          ],
+          "vectorSimilarity": 0.7453,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.9044,
+          "rationale": "The phone_contact field with formatted numbers like +91 98401 22190 maps to contact_phone with phone normalization.",
+          "transformationRule": "normalize_phone",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.contact_phone"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.StudentID",
+          "sourceAttrId": "neo4j_campus.Scholar.StudentID",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "StudentID",
+          "targetFieldId": "target.canonical_student_id",
+          "targetFieldName": "canonical_student_id",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.7209
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6535
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6476
+            }
+          ],
+          "vectorSimilarity": 0.7209,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8958,
+          "rationale": "The StudentID property with values like STU-1001 directly matches canonical_student_id.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.canonical_student_id"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.fullName",
+          "sourceAttrId": "neo4j_campus.Scholar.fullName",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "fullName",
+          "targetFieldId": "target.full_name",
+          "targetFieldName": "full_name",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.full_name",
+              "targetFieldName": "full_name",
+              "vectorSimilarity": 0.7031
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6341
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6242
+            }
+          ],
+          "vectorSimilarity": 0.7031,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8896,
+          "rationale": "The fullName property with values like Aarav Sharma directly matches full_name.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.full_name"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.email",
+          "sourceAttrId": "neo4j_campus.Scholar.email",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "email",
+          "targetFieldId": "target.primary_email",
+          "targetFieldName": "primary_email",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6868
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6328
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6116
+            }
+          ],
+          "vectorSimilarity": 0.6868,
+          "feedbackBoost": 0,
+          "llmScore": 0.99,
+          "combinedConfidence": 0.8839,
+          "rationale": "The email property with institutional addresses like aarav.sharma@campus.edu directly matches primary_email.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.primary_email"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.yearOfBirth",
+          "sourceAttrId": "neo4j_campus.Scholar.yearOfBirth",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "yearOfBirth",
+          "targetFieldId": "target.date_of_birth",
+          "targetFieldName": "date_of_birth",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.7129
+            },
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6471
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6287
+            }
+          ],
+          "vectorSimilarity": 0.7129,
+          "feedbackBoost": 0,
+          "llmScore": 0.95,
+          "combinedConfidence": 0.867,
+          "rationale": "The integer yearOfBirth property with values like 2003 maps to date_of_birth using extract_year_to_date.",
+          "transformationRule": "extract_year_to_date",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.date_of_birth"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.faculty_name",
+          "sourceAttrId": "neo4j_campus.Scholar.faculty_name",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "faculty_name",
+          "targetFieldId": "target.academic_department",
+          "targetFieldName": "academic_department",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.7009
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6077
+            },
+            {
+              "targetFieldId": "target.full_name",
+              "targetFieldName": "full_name",
+              "vectorSimilarity": 0.599
+            }
+          ],
+          "vectorSimilarity": 0.7009,
+          "feedbackBoost": 0,
+          "llmScore": 0.96,
+          "combinedConfidence": 0.8693,
+          "rationale": "The faculty_name property with values like School of Computing directly matches academic_department.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.academic_department"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.cgpa",
+          "sourceAttrId": "neo4j_campus.Scholar.cgpa",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "cgpa",
+          "targetFieldId": "target.grade_point_average",
+          "targetFieldName": "grade_point_average",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.grade_point_average",
+              "targetFieldName": "grade_point_average",
+              "vectorSimilarity": 0.7521
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.624
+            },
+            {
+              "targetFieldId": "target.canonical_student_id",
+              "targetFieldName": "canonical_student_id",
+              "vectorSimilarity": 0.6141
+            }
+          ],
+          "vectorSimilarity": 0.7521,
+          "feedbackBoost": 0,
+          "llmScore": 0.98,
+          "combinedConfidence": 0.9002,
+          "rationale": "The cgpa numeric property with values like 8.92 directly matches grade_point_average.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.grade_point_average"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.joinedAt",
+          "sourceAttrId": "neo4j_campus.Scholar.joinedAt",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "joinedAt",
+          "targetFieldId": "target.enrollment_date",
+          "targetFieldName": "enrollment_date",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.enrollment_date",
+              "targetFieldName": "enrollment_date",
+              "vectorSimilarity": 0.6776
+            },
+            {
+              "targetFieldId": "target.date_of_birth",
+              "targetFieldName": "date_of_birth",
+              "vectorSimilarity": 0.6369
+            },
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.627
+            }
+          ],
+          "vectorSimilarity": 0.6776,
+          "feedbackBoost": 0,
+          "llmScore": 0.97,
+          "combinedConfidence": 0.8677,
+          "rationale": "The joinedAt property with ISO-8601 date strings like 2022-08-18 directly matches enrollment_date.",
+          "transformationRule": "direct_copy",
+          "status": "auto_approved",
+          "groundTruthTargetId": "target.enrollment_date"
+        },
+        {
+          "id": "match_neo4j_campus.Scholar.advisor_name",
+          "sourceAttrId": "neo4j_campus.Scholar.advisor_name",
+          "sourceName": "Campus Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "Scholar",
+          "fieldName": "advisor_name",
+          "targetFieldId": "NO_MATCH",
+          "targetFieldName": "No Target Match",
+          "topVectorCandidates": [
+            {
+              "targetFieldId": "target.academic_department",
+              "targetFieldName": "academic_department",
+              "vectorSimilarity": 0.6335
+            },
+            {
+              "targetFieldId": "target.primary_email",
+              "targetFieldName": "primary_email",
+              "vectorSimilarity": 0.6031
+            },
+            {
+              "targetFieldId": "target.full_name",
+              "targetFieldName": "full_name",
+              "vectorSimilarity": 0.5993
+            }
+          ],
+          "vectorSimilarity": 0.6335,
+          "feedbackBoost": 0,
+          "llmScore": 0.15,
+          "combinedConfidence": 0.3192,
+          "rationale": "The advisor_name property with faculty advisor names like Dr. Kavita Iyer has no corresponding field in the target student schema.",
+          "transformationRule": "no_match",
+          "status": "rejected",
+          "groundTruthTargetId": "NO_MATCH"
+        }
+      ],
+      "knowledgeGraph": {
+        "nodes": [
+          {
+            "id": "target_entity.Unified_Student_Record",
+            "label": "Unified_Student_Record",
+            "kind": "target_entity",
+            "meta": "Unified Target Schema"
+          },
+          {
+            "id": "target.canonical_student_id",
+            "label": "canonical_student_id",
+            "kind": "target_field",
+            "meta": "string · PK"
+          },
+          {
+            "id": "target.full_name",
+            "label": "full_name",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.primary_email",
+            "label": "primary_email",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.date_of_birth",
+            "label": "date_of_birth",
+            "kind": "target_field",
+            "meta": "timestamp"
+          },
+          {
+            "id": "target.academic_department",
+            "label": "academic_department",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.grade_point_average",
+            "label": "grade_point_average",
+            "kind": "target_field",
+            "meta": "number"
+          },
+          {
+            "id": "target.enrollment_date",
+            "label": "enrollment_date",
+            "kind": "target_field",
+            "meta": "timestamp"
+          },
+          {
+            "id": "target.contact_phone",
+            "label": "contact_phone",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "db.pg_registrar",
+            "label": "Registrar PostgreSQL",
+            "kind": "source_db",
+            "sourceType": "postgresql",
+            "meta": "POSTGRESQL"
+          },
+          {
+            "id": "db.mongo_lms",
+            "label": "LMS MongoDB",
+            "kind": "source_db",
+            "sourceType": "mongodb",
+            "meta": "MONGODB"
+          },
+          {
+            "id": "db.neo4j_campus",
+            "label": "Campus Neo4j Graph",
+            "kind": "source_db",
+            "sourceType": "neo4j",
+            "meta": "NEO4J"
+          },
+          {
+            "id": "entity.pg_registrar.students",
+            "label": "students",
+            "kind": "source_entity",
+            "sourceType": "postgresql",
+            "meta": "postgresql entity"
+          },
+          {
+            "id": "pg_registrar.students.student_id",
+            "label": "student_id",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.student_name",
+            "label": "student_name",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.student_email",
+            "label": "student_email",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.dob",
+            "label": "dob",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.dept_code",
+            "label": "dept_code",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.gpa_score",
+            "label": "gpa_score",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "pg_registrar.students.enrolled_on",
+            "label": "enrolled_on",
+            "kind": "source_attr",
+            "sourceType": "postgresql",
+            "meta": "Registrar PostgreSQL · students"
+          },
+          {
+            "id": "entity.mongo_lms.learners",
+            "label": "learners",
+            "kind": "source_entity",
+            "sourceType": "mongodb",
+            "meta": "mongodb entity"
+          },
+          {
+            "id": "mongo_lms.learners.studentId",
+            "label": "studentId",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.name",
+            "label": "name",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.email_address",
+            "label": "email_address",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.birthDate",
+            "label": "birthDate",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.department",
+            "label": "department",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.cumulative_grade",
+            "label": "cumulative_grade",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.registration_ts",
+            "label": "registration_ts",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "mongo_lms.learners.phone_contact",
+            "label": "phone_contact",
+            "kind": "source_attr",
+            "sourceType": "mongodb",
+            "meta": "LMS MongoDB · learners"
+          },
+          {
+            "id": "entity.neo4j_campus.Scholar",
+            "label": "Scholar",
+            "kind": "source_entity",
+            "sourceType": "neo4j",
+            "meta": "neo4j entity"
+          },
+          {
+            "id": "neo4j_campus.Scholar.StudentID",
+            "label": "StudentID",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.fullName",
+            "label": "fullName",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.email",
+            "label": "email",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.yearOfBirth",
+            "label": "yearOfBirth",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.faculty_name",
+            "label": "faculty_name",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.cgpa",
+            "label": "cgpa",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          },
+          {
+            "id": "neo4j_campus.Scholar.joinedAt",
+            "label": "joinedAt",
+            "kind": "source_attr",
+            "sourceType": "neo4j",
+            "meta": "Campus Neo4j Graph · Scholar"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.canonical_student_id",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.canonical_student_id",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.full_name",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.full_name",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.primary_email",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.primary_email",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.date_of_birth",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.date_of_birth",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.academic_department",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.academic_department",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.grade_point_average",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.grade_point_average",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.enrollment_date",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.enrollment_date",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Student_Record_target.contact_phone",
+            "source": "target_entity.Unified_Student_Record",
+            "target": "target.contact_phone",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_db.pg_registrar_entity.pg_registrar.students",
+            "source": "db.pg_registrar",
+            "target": "entity.pg_registrar.students",
+            "relation": "HAS_ENTITY"
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.student_id",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.student_id",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.student_id_target.canonical_student_id",
+            "source": "pg_registrar.students.student_id",
+            "target": "target.canonical_student_id",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.909,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.student_name",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.student_name",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.student_name_target.full_name",
+            "source": "pg_registrar.students.student_name",
+            "target": "target.full_name",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8852,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.student_email",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.student_email",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.student_email_target.primary_email",
+            "source": "pg_registrar.students.student_email",
+            "target": "target.primary_email",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8989,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.dob",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.dob",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.dob_target.date_of_birth",
+            "source": "pg_registrar.students.dob",
+            "target": "target.date_of_birth",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9075,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.dept_code",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.dept_code",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.dept_code_target.academic_department",
+            "source": "pg_registrar.students.dept_code",
+            "target": "target.academic_department",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.894,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.gpa_score",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.gpa_score",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.gpa_score_target.grade_point_average",
+            "source": "pg_registrar.students.gpa_score",
+            "target": "target.grade_point_average",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9017,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.pg_registrar.students_pg_registrar.students.enrolled_on",
+            "source": "entity.pg_registrar.students",
+            "target": "pg_registrar.students.enrolled_on",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_pg_registrar.students.enrolled_on_target.enrollment_date",
+            "source": "pg_registrar.students.enrolled_on",
+            "target": "target.enrollment_date",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9052,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_db.mongo_lms_entity.mongo_lms.learners",
+            "source": "db.mongo_lms",
+            "target": "entity.mongo_lms.learners",
+            "relation": "HAS_ENTITY"
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.studentId",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.studentId",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.studentId_target.canonical_student_id",
+            "source": "mongo_lms.learners.studentId",
+            "target": "target.canonical_student_id",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8985,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.name",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.name",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.name_target.full_name",
+            "source": "mongo_lms.learners.name",
+            "target": "target.full_name",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8761,
+            "transformationRule": "title_case",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.email_address",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.email_address",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.email_address_target.primary_email",
+            "source": "mongo_lms.learners.email_address",
+            "target": "target.primary_email",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8931,
+            "transformationRule": "trim_lowercase",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.birthDate",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.birthDate",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.birthDate_target.date_of_birth",
+            "source": "mongo_lms.learners.birthDate",
+            "target": "target.date_of_birth",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8899,
+            "transformationRule": "parse_iso_date",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.department",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.department",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.department_target.academic_department",
+            "source": "mongo_lms.learners.department",
+            "target": "target.academic_department",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9038,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.cumulative_grade",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.cumulative_grade",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.cumulative_grade_target.grade_point_average",
+            "source": "mongo_lms.learners.cumulative_grade",
+            "target": "target.grade_point_average",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8923,
+            "transformationRule": "round_numeric",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.registration_ts",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.registration_ts",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.registration_ts_target.enrollment_date",
+            "source": "mongo_lms.learners.registration_ts",
+            "target": "target.enrollment_date",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8765,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.mongo_lms.learners_mongo_lms.learners.phone_contact",
+            "source": "entity.mongo_lms.learners",
+            "target": "mongo_lms.learners.phone_contact",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_mongo_lms.learners.phone_contact_target.contact_phone",
+            "source": "mongo_lms.learners.phone_contact",
+            "target": "target.contact_phone",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9044,
+            "transformationRule": "normalize_phone",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_db.neo4j_campus_entity.neo4j_campus.Scholar",
+            "source": "db.neo4j_campus",
+            "target": "entity.neo4j_campus.Scholar",
+            "relation": "HAS_ENTITY"
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.StudentID",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.StudentID",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.StudentID_target.canonical_student_id",
+            "source": "neo4j_campus.Scholar.StudentID",
+            "target": "target.canonical_student_id",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8958,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.fullName",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.fullName",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.fullName_target.full_name",
+            "source": "neo4j_campus.Scholar.fullName",
+            "target": "target.full_name",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8896,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.email",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.email",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.email_target.primary_email",
+            "source": "neo4j_campus.Scholar.email",
+            "target": "target.primary_email",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8839,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.yearOfBirth",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.yearOfBirth",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.yearOfBirth_target.date_of_birth",
+            "source": "neo4j_campus.Scholar.yearOfBirth",
+            "target": "target.date_of_birth",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.867,
+            "transformationRule": "extract_year_to_date",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.faculty_name",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.faculty_name",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.faculty_name_target.academic_department",
+            "source": "neo4j_campus.Scholar.faculty_name",
+            "target": "target.academic_department",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8693,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.cgpa",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.cgpa",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.cgpa_target.grade_point_average",
+            "source": "neo4j_campus.Scholar.cgpa",
+            "target": "target.grade_point_average",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.9002,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_entity.neo4j_campus.Scholar_neo4j_campus.Scholar.joinedAt",
+            "source": "entity.neo4j_campus.Scholar",
+            "target": "neo4j_campus.Scholar.joinedAt",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_eq_neo4j_campus.Scholar.joinedAt_target.enrollment_date",
+            "source": "neo4j_campus.Scholar.joinedAt",
+            "target": "target.enrollment_date",
+            "relation": "EQUIVALENT_TO",
+            "confidence": 0.8677,
+            "transformationRule": "direct_copy",
+            "learnedFromFeedback": false
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_id_mongo_lms.learners.studentId",
+            "source": "pg_registrar.students.student_id",
+            "target": "mongo_lms.learners.studentId",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8985
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_id_neo4j_campus.Scholar.StudentID",
+            "source": "pg_registrar.students.student_id",
+            "target": "neo4j_campus.Scholar.StudentID",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8958
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.studentId_neo4j_campus.Scholar.StudentID",
+            "source": "mongo_lms.learners.studentId",
+            "target": "neo4j_campus.Scholar.StudentID",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8958
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_name_mongo_lms.learners.name",
+            "source": "pg_registrar.students.student_name",
+            "target": "mongo_lms.learners.name",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8761
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_name_neo4j_campus.Scholar.fullName",
+            "source": "pg_registrar.students.student_name",
+            "target": "neo4j_campus.Scholar.fullName",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8852
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.name_neo4j_campus.Scholar.fullName",
+            "source": "mongo_lms.learners.name",
+            "target": "neo4j_campus.Scholar.fullName",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8761
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_email_mongo_lms.learners.email_address",
+            "source": "pg_registrar.students.student_email",
+            "target": "mongo_lms.learners.email_address",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8931
+          },
+          {
+            "id": "e_peer_pg_registrar.students.student_email_neo4j_campus.Scholar.email",
+            "source": "pg_registrar.students.student_email",
+            "target": "neo4j_campus.Scholar.email",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8839
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.email_address_neo4j_campus.Scholar.email",
+            "source": "mongo_lms.learners.email_address",
+            "target": "neo4j_campus.Scholar.email",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8839
+          },
+          {
+            "id": "e_peer_pg_registrar.students.dob_mongo_lms.learners.birthDate",
+            "source": "pg_registrar.students.dob",
+            "target": "mongo_lms.learners.birthDate",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8899
+          },
+          {
+            "id": "e_peer_pg_registrar.students.dob_neo4j_campus.Scholar.yearOfBirth",
+            "source": "pg_registrar.students.dob",
+            "target": "neo4j_campus.Scholar.yearOfBirth",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.867
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.birthDate_neo4j_campus.Scholar.yearOfBirth",
+            "source": "mongo_lms.learners.birthDate",
+            "target": "neo4j_campus.Scholar.yearOfBirth",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.867
+          },
+          {
+            "id": "e_peer_pg_registrar.students.dept_code_mongo_lms.learners.department",
+            "source": "pg_registrar.students.dept_code",
+            "target": "mongo_lms.learners.department",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.894
+          },
+          {
+            "id": "e_peer_pg_registrar.students.dept_code_neo4j_campus.Scholar.faculty_name",
+            "source": "pg_registrar.students.dept_code",
+            "target": "neo4j_campus.Scholar.faculty_name",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8693
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.department_neo4j_campus.Scholar.faculty_name",
+            "source": "mongo_lms.learners.department",
+            "target": "neo4j_campus.Scholar.faculty_name",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8693
+          },
+          {
+            "id": "e_peer_pg_registrar.students.gpa_score_mongo_lms.learners.cumulative_grade",
+            "source": "pg_registrar.students.gpa_score",
+            "target": "mongo_lms.learners.cumulative_grade",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8923
+          },
+          {
+            "id": "e_peer_pg_registrar.students.gpa_score_neo4j_campus.Scholar.cgpa",
+            "source": "pg_registrar.students.gpa_score",
+            "target": "neo4j_campus.Scholar.cgpa",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.9002
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.cumulative_grade_neo4j_campus.Scholar.cgpa",
+            "source": "mongo_lms.learners.cumulative_grade",
+            "target": "neo4j_campus.Scholar.cgpa",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8923
+          },
+          {
+            "id": "e_peer_pg_registrar.students.enrolled_on_mongo_lms.learners.registration_ts",
+            "source": "pg_registrar.students.enrolled_on",
+            "target": "mongo_lms.learners.registration_ts",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8765
+          },
+          {
+            "id": "e_peer_pg_registrar.students.enrolled_on_neo4j_campus.Scholar.joinedAt",
+            "source": "pg_registrar.students.enrolled_on",
+            "target": "neo4j_campus.Scholar.joinedAt",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8677
+          },
+          {
+            "id": "e_peer_mongo_lms.learners.registration_ts_neo4j_campus.Scholar.joinedAt",
+            "source": "mongo_lms.learners.registration_ts",
+            "target": "neo4j_campus.Scholar.joinedAt",
+            "relation": "PEER_EQUIVALENT",
+            "confidence": 0.8677
+          }
+        ],
+        "updatedAt": "2026-12-14T10:23:59.958Z"
+      },
+      "feedbackMemory": [],
+      "evaluation": {
+        "precision": 1,
+        "recall": 1,
+        "f1Score": 1,
+        "truePositives": 22,
+        "falsePositives": 0,
+        "falseNegatives": 0,
+        "autoApprovedCount": 22,
+        "humanReviewedCount": 0,
+        "rejectedCount": 1,
+        "embeddingTimeMs": 1379,
+        "vectorSearchTimeMs": 5,
+        "llmRankingTimeMs": 15818,
+        "totalAutomatedMs": 17202,
+        "estimatedManualMs": 414000,
+        "speedupFactor": 24.1,
+        "thresholdUsed": 0.53
+      },
+      "etlRuns": [
+        {
+          "id": "etl_1797243844816",
+          "timestamp": "2026-12-14T10:24:04.816Z",
+          "targetEntity": "Unified_Student_Record",
+          "extractedCount": 12,
+          "transformedCount": 88,
+          "loadedCount": 6,
+          "rejectedCount": 0,
+          "durationMs": 4,
+          "manualBaselineMs": 50400,
+          "targetRecords": [
+            {
+              "canonical_student_id": "STU-1001",
+              "full_name": "Aarav Sharma",
+              "primary_email": "aarav.sharma@campus.edu",
+              "date_of_birth": "2003-05-14",
+              "academic_department": "CSE",
+              "grade_point_average": 8.92,
+              "enrollment_date": "2022-08-18T09:00:00Z",
+              "contact_phone": "+919840122190"
+            },
+            {
+              "canonical_student_id": "STU-1002",
+              "full_name": "Meera Krishnan",
+              "primary_email": "meera.k@campus.edu",
+              "date_of_birth": "2003-11-02",
+              "academic_department": "ECE",
+              "grade_point_average": 9.15,
+              "enrollment_date": "2022-08-19T10:30:00Z",
+              "contact_phone": "+919840144512"
+            },
+            {
+              "canonical_student_id": "STU-1003",
+              "full_name": "Rohan Deshmukh",
+              "primary_email": "rohan.d@campus.edu",
+              "date_of_birth": "2002-07-29",
+              "academic_department": "AI&DS",
+              "grade_point_average": 8.45,
+              "enrollment_date": "2021-08-21T08:45:00Z",
+              "contact_phone": "+919711088321"
+            },
+            {
+              "canonical_student_id": "STU-1004",
+              "full_name": "Ananya Verma",
+              "primary_email": "ananya.verma@campus.edu",
+              "date_of_birth": "2004-01-19",
+              "academic_department": "CSE",
+              "grade_point_average": 9.38,
+              "enrollment_date": "2023-08-15T11:15:00Z"
+            },
+            {
+              "canonical_student_id": "STU-1005",
+              "full_name": "Vikram Nair",
+              "primary_email": "vikram.nair@campus.edu",
+              "date_of_birth": "2003-03-08",
+              "academic_department": "IT",
+              "grade_point_average": 7.98,
+              "enrollment_date": "2022-08-20T09:20:00Z"
+            },
+            {
+              "canonical_student_id": "STU-1006",
+              "full_name": "Siddharth Rao",
+              "primary_email": "siddharth.rao@campus.edu",
+              "date_of_birth": "2003-09-11",
+              "academic_department": "Computer Science & Engineering",
+              "grade_point_average": 8.71,
+              "enrollment_date": "2022-08-22",
+              "contact_phone": "+919900255140"
+            }
+          ],
+          "lineageLog": [
+            {
+              "targetRecordId": "STU-1001",
+              "contributingSources": [
+                "Registrar PostgreSQL",
+                "LMS MongoDB",
+                "Campus Neo4j Graph"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_id",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1001",
+                  "after": "STU-1001"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_name",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Aarav Sharma",
+                  "after": "Aarav Sharma"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "aarav.sharma@campus.edu",
+                  "after": "aarav.sharma@campus.edu"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dob",
+                  "targetField": "date_of_birth",
+                  "rule": "direct_copy",
+                  "before": "2003-05-14",
+                  "after": "2003-05-14"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dept_code",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "CSE",
+                  "after": "CSE"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.gpa_score",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "8.92",
+                  "after": "8.92"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.enrolled_on",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-18T09:00:00Z",
+                  "after": "2022-08-18T09:00:00Z"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.studentId",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1001",
+                  "after": "STU-1001"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.name",
+                  "targetField": "full_name",
+                  "rule": "title_case",
+                  "before": "  aarav sharma ",
+                  "after": "Aarav Sharma"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.email_address",
+                  "targetField": "primary_email",
+                  "rule": "trim_lowercase",
+                  "before": "AARAV.SHARMA@CAMPUS.EDU",
+                  "after": "aarav.sharma@campus.edu"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.birthDate",
+                  "targetField": "date_of_birth",
+                  "rule": "parse_iso_date",
+                  "before": "14-05-2003",
+                  "after": "2003-05-14"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.department",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "Computer Science & Engineering",
+                  "after": "Computer Science & Engineering"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.cumulative_grade",
+                  "targetField": "grade_point_average",
+                  "rule": "round_numeric",
+                  "before": "8.924",
+                  "after": "8.92"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.registration_ts",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-18",
+                  "after": "2022-08-18"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.phone_contact",
+                  "targetField": "contact_phone",
+                  "rule": "normalize_phone",
+                  "before": "+91 98401 22190",
+                  "after": "+919840122190"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.StudentID",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1001",
+                  "after": "STU-1001"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.fullName",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Aarav Sharma",
+                  "after": "Aarav Sharma"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "aarav.sharma@campus.edu",
+                  "after": "aarav.sharma@campus.edu"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.yearOfBirth",
+                  "targetField": "date_of_birth",
+                  "rule": "extract_year_to_date",
+                  "before": "2003",
+                  "after": "2003-01-01"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.faculty_name",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "School of Computing",
+                  "after": "School of Computing"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.cgpa",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "8.92",
+                  "after": "8.92"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.joinedAt",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-18",
+                  "after": "2022-08-18"
+                }
+              ]
+            },
+            {
+              "targetRecordId": "STU-1002",
+              "contributingSources": [
+                "Registrar PostgreSQL",
+                "LMS MongoDB"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_id",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1002",
+                  "after": "STU-1002"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_name",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Meera Krishnan",
+                  "after": "Meera Krishnan"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "meera.k@campus.edu",
+                  "after": "meera.k@campus.edu"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dob",
+                  "targetField": "date_of_birth",
+                  "rule": "direct_copy",
+                  "before": "2003-11-02",
+                  "after": "2003-11-02"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dept_code",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "ECE",
+                  "after": "ECE"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.gpa_score",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "9.15",
+                  "after": "9.15"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.enrolled_on",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-19T10:30:00Z",
+                  "after": "2022-08-19T10:30:00Z"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.studentId",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1002",
+                  "after": "STU-1002"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.name",
+                  "targetField": "full_name",
+                  "rule": "title_case",
+                  "before": "meera krishnan",
+                  "after": "Meera Krishnan"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.email_address",
+                  "targetField": "primary_email",
+                  "rule": "trim_lowercase",
+                  "before": "Meera.K@campus.edu ",
+                  "after": "meera.k@campus.edu"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.birthDate",
+                  "targetField": "date_of_birth",
+                  "rule": "parse_iso_date",
+                  "before": "02-11-2003",
+                  "after": "2003-11-02"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.department",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "Electronics & Communication",
+                  "after": "Electronics & Communication"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.cumulative_grade",
+                  "targetField": "grade_point_average",
+                  "rule": "round_numeric",
+                  "before": "9.151",
+                  "after": "9.15"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.registration_ts",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-19",
+                  "after": "2022-08-19"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.phone_contact",
+                  "targetField": "contact_phone",
+                  "rule": "normalize_phone",
+                  "before": "+91 98401 44512",
+                  "after": "+919840144512"
+                }
+              ]
+            },
+            {
+              "targetRecordId": "STU-1003",
+              "contributingSources": [
+                "Registrar PostgreSQL",
+                "LMS MongoDB"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_id",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1003",
+                  "after": "STU-1003"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_name",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Rohan Deshmukh",
+                  "after": "Rohan Deshmukh"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "rohan.d@campus.edu",
+                  "after": "rohan.d@campus.edu"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dob",
+                  "targetField": "date_of_birth",
+                  "rule": "direct_copy",
+                  "before": "2002-07-29",
+                  "after": "2002-07-29"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dept_code",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "AI&DS",
+                  "after": "AI&DS"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.gpa_score",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "8.45",
+                  "after": "8.45"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.enrolled_on",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2021-08-21T08:45:00Z",
+                  "after": "2021-08-21T08:45:00Z"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.studentId",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1003",
+                  "after": "STU-1003"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.name",
+                  "targetField": "full_name",
+                  "rule": "title_case",
+                  "before": "Rohan Deshmukh",
+                  "after": "Rohan Deshmukh"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.email_address",
+                  "targetField": "primary_email",
+                  "rule": "trim_lowercase",
+                  "before": "rohan.d@campus.edu",
+                  "after": "rohan.d@campus.edu"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.birthDate",
+                  "targetField": "date_of_birth",
+                  "rule": "parse_iso_date",
+                  "before": "29-07-2002",
+                  "after": "2002-07-29"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.department",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "AI & Data Science",
+                  "after": "AI & Data Science"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.cumulative_grade",
+                  "targetField": "grade_point_average",
+                  "rule": "round_numeric",
+                  "before": "8.45",
+                  "after": "8.45"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.registration_ts",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2021-08-21",
+                  "after": "2021-08-21"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.phone_contact",
+                  "targetField": "contact_phone",
+                  "rule": "normalize_phone",
+                  "before": "+91 97110 88321",
+                  "after": "+919711088321"
+                }
+              ]
+            },
+            {
+              "targetRecordId": "STU-1004",
+              "contributingSources": [
+                "Registrar PostgreSQL",
+                "Campus Neo4j Graph"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_id",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1004",
+                  "after": "STU-1004"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_name",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Ananya Verma",
+                  "after": "Ananya Verma"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "ananya.verma@campus.edu",
+                  "after": "ananya.verma@campus.edu"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dob",
+                  "targetField": "date_of_birth",
+                  "rule": "direct_copy",
+                  "before": "2004-01-19",
+                  "after": "2004-01-19"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dept_code",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "CSE",
+                  "after": "CSE"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.gpa_score",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "9.38",
+                  "after": "9.38"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.enrolled_on",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2023-08-15T11:15:00Z",
+                  "after": "2023-08-15T11:15:00Z"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.StudentID",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1004",
+                  "after": "STU-1004"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.fullName",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Ananya Verma",
+                  "after": "Ananya Verma"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "ananya.verma@campus.edu",
+                  "after": "ananya.verma@campus.edu"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.yearOfBirth",
+                  "targetField": "date_of_birth",
+                  "rule": "extract_year_to_date",
+                  "before": "2004",
+                  "after": "2004-01-01"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.faculty_name",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "School of Computing",
+                  "after": "School of Computing"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.cgpa",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "9.38",
+                  "after": "9.38"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.joinedAt",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2023-08-15",
+                  "after": "2023-08-15"
+                }
+              ]
+            },
+            {
+              "targetRecordId": "STU-1005",
+              "contributingSources": [
+                "Registrar PostgreSQL",
+                "Campus Neo4j Graph"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_id",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1005",
+                  "after": "STU-1005"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_name",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Vikram Nair",
+                  "after": "Vikram Nair"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.student_email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "vikram.nair@campus.edu",
+                  "after": "vikram.nair@campus.edu"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dob",
+                  "targetField": "date_of_birth",
+                  "rule": "direct_copy",
+                  "before": "2003-03-08",
+                  "after": "2003-03-08"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.dept_code",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "IT",
+                  "after": "IT"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.gpa_score",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "7.98",
+                  "after": "7.98"
+                },
+                {
+                  "sourceAttr": "Registrar PostgreSQL.enrolled_on",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-20T09:20:00Z",
+                  "after": "2022-08-20T09:20:00Z"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.StudentID",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1005",
+                  "after": "STU-1005"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.fullName",
+                  "targetField": "full_name",
+                  "rule": "direct_copy",
+                  "before": "Vikram Nair",
+                  "after": "Vikram Nair"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.email",
+                  "targetField": "primary_email",
+                  "rule": "direct_copy",
+                  "before": "vikram.nair@campus.edu",
+                  "after": "vikram.nair@campus.edu"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.yearOfBirth",
+                  "targetField": "date_of_birth",
+                  "rule": "extract_year_to_date",
+                  "before": "2003",
+                  "after": "2003-01-01"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.faculty_name",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "Information Technology",
+                  "after": "Information Technology"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.cgpa",
+                  "targetField": "grade_point_average",
+                  "rule": "direct_copy",
+                  "before": "7.98",
+                  "after": "7.98"
+                },
+                {
+                  "sourceAttr": "Campus Neo4j Graph.joinedAt",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-20",
+                  "after": "2022-08-20"
+                }
+              ]
+            },
+            {
+              "targetRecordId": "STU-1006",
+              "contributingSources": [
+                "LMS MongoDB"
+              ],
+              "transformationsApplied": [
+                {
+                  "sourceAttr": "LMS MongoDB.studentId",
+                  "targetField": "canonical_student_id",
+                  "rule": "direct_copy",
+                  "before": "STU-1006",
+                  "after": "STU-1006"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.name",
+                  "targetField": "full_name",
+                  "rule": "title_case",
+                  "before": "Siddharth Rao",
+                  "after": "Siddharth Rao"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.email_address",
+                  "targetField": "primary_email",
+                  "rule": "trim_lowercase",
+                  "before": "siddharth.rao@campus.edu",
+                  "after": "siddharth.rao@campus.edu"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.birthDate",
+                  "targetField": "date_of_birth",
+                  "rule": "parse_iso_date",
+                  "before": "11-09-2003",
+                  "after": "2003-09-11"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.department",
+                  "targetField": "academic_department",
+                  "rule": "direct_copy",
+                  "before": "Computer Science & Engineering",
+                  "after": "Computer Science & Engineering"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.cumulative_grade",
+                  "targetField": "grade_point_average",
+                  "rule": "round_numeric",
+                  "before": "8.71",
+                  "after": "8.71"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.registration_ts",
+                  "targetField": "enrollment_date",
+                  "rule": "direct_copy",
+                  "before": "2022-08-22",
+                  "after": "2022-08-22"
+                },
+                {
+                  "sourceAttr": "LMS MongoDB.phone_contact",
+                  "targetField": "contact_phone",
+                  "rule": "normalize_phone",
+                  "before": "+91 99002 55140",
+                  "after": "+919900255140"
+                }
+              ]
+            }
+          ],
+          "warnings": []
+        }
+      ],
+      "lastPipelineError": null,
+      "updatedAt": "2026-12-14T10:24:04.816Z"
+    },
+    "enterprise_customers": {
+      "workspaceId": "enterprise_customers",
+      "workspaceName": "Enterprise Customer & Staff 360",
+      "description": "Aligns customer_name vs client_fullname and employee_id vs staff_number across Billing PostgreSQL, CRM MongoDB, and Support Neo4j.",
+      "confidenceThreshold": 0.78,
+      "sources": [
+        {
+          "id": "pg_billing",
+          "name": "Billing PostgreSQL",
+          "type": "postgresql",
+          "connectionUri": "postgresql://billing-prod.internal:5432/ledger",
+          "description": "Relational billing database with customer accounts and invoice totals.",
+          "connected": true,
+          "rawSchemaText": "CREATE TABLE customers (\n  cust_id VARCHAR(24) PRIMARY KEY,\n  customer_name VARCHAR(140) NOT NULL,\n  billing_email VARCHAR(160) UNIQUE NOT NULL,\n  signup_ts TIMESTAMP NOT NULL,\n  acct_balance NUMERIC(10,2),\n  tier_code VARCHAR(30),\n  employee_id VARCHAR(24)\n);",
+          "sampleRecords": [
+            {
+              "cust_id": "CL-401",
+              "customer_name": "Nadia Lindqvist",
+              "billing_email": "nadia@nordicgrid.io",
+              "signup_ts": "2024-02-11T14:20:00Z",
+              "acct_balance": 18450.5,
+              "tier_code": "ENTERPRISE",
+              "employee_id": "EMP-09"
+            },
+            {
+              "cust_id": "CL-402",
+              "customer_name": "Marcus Vance",
+              "billing_email": "m.vance@apexlogistics.com",
+              "signup_ts": "2024-06-03T09:15:00Z",
+              "acct_balance": 6200,
+              "tier_code": "GROWTH",
+              "employee_id": "EMP-14"
+            }
+          ]
+        },
+        {
+          "id": "mongo_crm",
+          "name": "CRM MongoDB",
+          "type": "mongodb",
+          "connectionUri": "mongodb+srv://crm.internal/sales_docs",
+          "description": "Document collection storing client contacts and lifetime spend.",
+          "connected": true,
+          "rawSchemaText": "{\n  \"collection\": \"clients\",\n  \"schema\": {\n    \"client_uuid\": \"string\",\n    \"client_fullname\": \"string\",\n    \"contact_mail\": \"string\",\n    \"created_date\": \"string\",\n    \"lifetime_spend\": \"number\",\n    \"membership_level\": \"string\",\n    \"staff_number\": \"string\"\n  }\n}",
+          "sampleRecords": [
+            {
+              "client_uuid": "CL-401",
+              "client_fullname": "  nadia lindqvist ",
+              "contact_mail": "NADIA@NORDICGRID.IO",
+              "created_date": "11-02-2024",
+              "lifetime_spend": 18450.5,
+              "membership_level": "Enterprise",
+              "staff_number": "EMP-09"
+            },
+            {
+              "client_uuid": "CL-403",
+              "client_fullname": "Elena Rostova",
+              "contact_mail": "elena@meridianbio.org",
+              "created_date": "19-09-2024",
+              "lifetime_spend": 12900.75,
+              "membership_level": "Enterprise",
+              "staff_number": "EMP-22"
+            }
+          ]
+        },
+        {
+          "id": "neo4j_support",
+          "name": "Support Neo4j Graph",
+          "type": "neo4j",
+          "connectionUri": "bolt://support-graph.internal:7687/neo4j",
+          "description": "Support escalation graph tracking AccountHolder nodes and plan tiers.",
+          "connected": true,
+          "rawSchemaText": "// Node Label: (:AccountHolder)\n// Properties on (:AccountHolder):\n// holderKey: STRING (PRIMARY KEY)\n// displayName: STRING\n// emailAddr: STRING\n// registeredOn: STRING\n// totalValue: FLOAT\n// planName: STRING",
+          "sampleRecords": [
+            {
+              "holderKey": "CL-402",
+              "displayName": "Marcus Vance",
+              "emailAddr": "m.vance@apexlogistics.com",
+              "registeredOn": "2024-06-03",
+              "totalValue": 6200,
+              "planName": "Growth"
+            }
+          ]
+        }
+      ],
+      "targetEntityName": "Unified_Client_360",
+      "targetFields": [
+        {
+          "id": "target.customer_key",
+          "entityName": "Unified_Client_360",
+          "fieldName": "customer_key",
+          "dataType": "string",
+          "description": "Canonical enterprise client identifier across billing and CRM.",
+          "required": true,
+          "isPrimaryKey": true
+        },
+        {
+          "id": "target.full_name",
+          "entityName": "Unified_Client_360",
+          "fieldName": "full_name",
+          "dataType": "string",
+          "description": "Full name of the customer or client account holder.",
+          "required": true
+        },
+        {
+          "id": "target.email_address",
+          "entityName": "Unified_Client_360",
+          "fieldName": "email_address",
+          "dataType": "string",
+          "description": "Primary verified contact email address.",
+          "required": true
+        },
+        {
+          "id": "target.created_at",
+          "entityName": "Unified_Client_360",
+          "fieldName": "created_at",
+          "dataType": "timestamp",
+          "description": "Account creation or onboarding timestamp in ISO format.",
+          "required": false
+        },
+        {
+          "id": "target.total_spend",
+          "entityName": "Unified_Client_360",
+          "fieldName": "total_spend",
+          "dataType": "number",
+          "description": "Cumulative billing value or lifetime revenue in USD.",
+          "required": false
+        },
+        {
+          "id": "target.subscription_tier",
+          "entityName": "Unified_Client_360",
+          "fieldName": "subscription_tier",
+          "dataType": "string",
+          "description": "Commercial plan tier (Enterprise, Growth, Starter).",
+          "required": false
+        },
+        {
+          "id": "target.account_manager_id",
+          "entityName": "Unified_Client_360",
+          "fieldName": "account_manager_id",
+          "dataType": "string",
+          "description": "Assigned internal employee or staff identifier managing the account.",
+          "required": false
+        }
+      ],
+      "normalizedAttributes": [
+        {
+          "id": "pg_billing.customers.cust_id",
+          "sourceId": "pg_billing",
+          "sourceName": "Billing PostgreSQL",
+          "sourceType": "postgresql",
+          "entityName": "customers",
+          "fieldName": "cust_id",
+          "dataType": "string",
+          "rawType": "VARCHAR",
+          "sampleValues": [
+            "CL-401",
+            "CL-402"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: postgresql (Billing PostgreSQL) | Entity: customers | Attribute: cust_id (cust id) | Type: string | Examples: CL-401, CL-402",
+          "groundTruthTargetId": "target.customer_key"
+        },
+        {
+          "id": "mongo_crm.clients.client_uuid",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "client_uuid",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "CL-401",
+            "CL-403"
+          ],
+          "constraints": [
+            "INDEXED"
+          ],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: client_uuid (client uuid) | Type: string | Examples: CL-401, CL-403",
+          "groundTruthTargetId": "target.customer_key"
+        },
+        {
+          "id": "mongo_crm.clients.client_fullname",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "client_fullname",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "nadia lindqvist",
+            "Elena Rostova"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: client_fullname (client fullname) | Type: string | Examples: nadia lindqvist, Elena Rostova",
+          "groundTruthTargetId": "target.full_name"
+        },
+        {
+          "id": "mongo_crm.clients.contact_mail",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "contact_mail",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "NADIA@NORDICGRID.IO",
+            "elena@meridianbio.org"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: contact_mail (contact mail) | Type: string | Examples: NADIA@NORDICGRID.IO, elena@meridianbio.org",
+          "groundTruthTargetId": "target.email_address"
+        },
+        {
+          "id": "mongo_crm.clients.created_date",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "created_date",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "11-02-2024",
+            "19-09-2024"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: created_date (created date) | Type: string | Examples: 11-02-2024, 19-09-2024",
+          "groundTruthTargetId": "target.created_at"
+        },
+        {
+          "id": "mongo_crm.clients.lifetime_spend",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "lifetime_spend",
+          "dataType": "number",
+          "rawType": "NUMBER",
+          "sampleValues": [
+            "18450.5",
+            "12900.75"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: lifetime_spend (lifetime spend) | Type: number | Examples: 18450.5, 12900.75",
+          "groundTruthTargetId": "target.total_spend"
+        },
+        {
+          "id": "mongo_crm.clients.membership_level",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "membership_level",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Enterprise"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: membership_level (membership level) | Type: string | Examples: Enterprise",
+          "groundTruthTargetId": "target.subscription_tier"
+        },
+        {
+          "id": "mongo_crm.clients.staff_number",
+          "sourceId": "mongo_crm",
+          "sourceName": "CRM MongoDB",
+          "sourceType": "mongodb",
+          "entityName": "clients",
+          "fieldName": "staff_number",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "EMP-09",
+            "EMP-22"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: mongodb (CRM MongoDB) | Entity: clients | Attribute: staff_number (staff number) | Type: string | Examples: EMP-09, EMP-22",
+          "groundTruthTargetId": "target.account_manager_id"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.holderKey",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "holderKey",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "CL-402"
+          ],
+          "constraints": [
+            "PRIMARY KEY"
+          ],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: holderKey (holder key) | Type: string | Examples: CL-402",
+          "groundTruthTargetId": "target.customer_key"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.displayName",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "displayName",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Marcus Vance"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: displayName (display name) | Type: string | Examples: Marcus Vance",
+          "groundTruthTargetId": "target.full_name"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.emailAddr",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "emailAddr",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "m.vance@apexlogistics.com"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: emailAddr (email addr) | Type: string | Examples: m.vance@apexlogistics.com",
+          "groundTruthTargetId": "target.email_address"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.registeredOn",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "registeredOn",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "2024-06-03"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: registeredOn (registered on) | Type: string | Examples: 2024-06-03",
+          "groundTruthTargetId": "target.created_at"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.totalValue",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "totalValue",
+          "dataType": "number",
+          "rawType": "FLOAT",
+          "sampleValues": [
+            "6200"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: totalValue (total value) | Type: number | Examples: 6200",
+          "groundTruthTargetId": "target.total_spend"
+        },
+        {
+          "id": "neo4j_support.AccountHolder.planName",
+          "sourceId": "neo4j_support",
+          "sourceName": "Support Neo4j Graph",
+          "sourceType": "neo4j",
+          "entityName": "AccountHolder",
+          "fieldName": "planName",
+          "dataType": "string",
+          "rawType": "STRING",
+          "sampleValues": [
+            "Growth"
+          ],
+          "constraints": [],
+          "semanticSummary": "Database: neo4j (Support Neo4j Graph) | Entity: AccountHolder | Attribute: planName (plan name) | Type: string | Examples: Growth",
+          "groundTruthTargetId": "target.subscription_tier"
+        }
+      ],
+      "matches": [],
+      "knowledgeGraph": {
+        "nodes": [
+          {
+            "id": "target_entity.Unified_Client_360",
+            "label": "Unified_Client_360",
+            "kind": "target_entity",
+            "meta": "Unified Target Schema"
+          },
+          {
+            "id": "target.customer_key",
+            "label": "customer_key",
+            "kind": "target_field",
+            "meta": "string · PK"
+          },
+          {
+            "id": "target.full_name",
+            "label": "full_name",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.email_address",
+            "label": "email_address",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.created_at",
+            "label": "created_at",
+            "kind": "target_field",
+            "meta": "timestamp"
+          },
+          {
+            "id": "target.total_spend",
+            "label": "total_spend",
+            "kind": "target_field",
+            "meta": "number"
+          },
+          {
+            "id": "target.subscription_tier",
+            "label": "subscription_tier",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "target.account_manager_id",
+            "label": "account_manager_id",
+            "kind": "target_field",
+            "meta": "string"
+          },
+          {
+            "id": "db.pg_billing",
+            "label": "Billing PostgreSQL",
+            "kind": "source_db",
+            "sourceType": "postgresql",
+            "meta": "POSTGRESQL"
+          },
+          {
+            "id": "db.mongo_crm",
+            "label": "CRM MongoDB",
+            "kind": "source_db",
+            "sourceType": "mongodb",
+            "meta": "MONGODB"
+          },
+          {
+            "id": "db.neo4j_support",
+            "label": "Support Neo4j Graph",
+            "kind": "source_db",
+            "sourceType": "neo4j",
+            "meta": "NEO4J"
+          }
+        ],
+        "edges": [
+          {
+            "id": "e_target_entity.Unified_Client_360_target.customer_key",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.customer_key",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.full_name",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.full_name",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.email_address",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.email_address",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.created_at",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.created_at",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.total_spend",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.total_spend",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.subscription_tier",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.subscription_tier",
+            "relation": "HAS_ATTRIBUTE"
+          },
+          {
+            "id": "e_target_entity.Unified_Client_360_target.account_manager_id",
+            "source": "target_entity.Unified_Client_360",
+            "target": "target.account_manager_id",
+            "relation": "HAS_ATTRIBUTE"
+          }
+        ],
+        "updatedAt": "2026-12-14T10:23:32.686Z"
+      },
+      "feedbackMemory": [],
+      "evaluation": null,
+      "etlRuns": [],
+      "lastPipelineError": null,
+      "updatedAt": "2026-12-14T10:23:32.686Z"
+    }
+  }
+}
