@@ -197,12 +197,12 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
   return (
     <div className="space-y-8">
       {/* Section Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="notus-card px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">
             01. Heterogeneous Data Sources & Schema Extraction
           </h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-xs text-slate-500 max-w-2xl">
             Connect PostgreSQL, MongoDB, and Neo4j sources. Schemas are parsed from raw DDL, JSON collections, and Cypher node definitions into a common normalized representation.
           </p>
         </div>
@@ -210,7 +210,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
           type="button"
           disabled={busy || isReadOnly}
           onClick={() => setShowAddForm((v) => !v)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
+          className="inline-flex items-center gap-2 rounded-md bg-[#5e72e4] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#4c60d3] disabled:opacity-50 whitespace-nowrap shrink-0 transition-colors"
         >
           <Plus className="h-3.5 w-3.5" />
           {showAddForm ? 'Close Source Form' : 'Add Custom Source'}
@@ -221,7 +221,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
       {showAddForm && (
         <form
           onSubmit={handleCreateSource}
-          className="rounded-lg border border-slate-200 bg-white p-6 space-y-5"
+          className="notus-card p-6 space-y-5"
         >
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
             <h3 className="text-sm font-semibold text-slate-900">
@@ -314,7 +314,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-md bg-[#5e72e4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4c60d3] disabled:opacity-50 transition-colors"
             >
               Extract & Connect Source
             </button>
@@ -332,18 +332,28 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
           return (
             <div
               key={src.id}
-              className="rounded-lg border border-slate-200 bg-white overflow-hidden"
+              className="notus-card overflow-hidden"
             >
               <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-3">
-                    <Database className="h-4 w-4 text-slate-500 shrink-0" />
+                    <span
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-white shrink-0 ${
+                        src.type === 'postgresql'
+                          ? 'bg-[#0284c7]'
+                          : src.type === 'mongodb'
+                            ? 'bg-[#10b981]'
+                            : 'bg-[#ec4899]'
+                      }`}
+                    >
+                      <Database className="h-4 w-4" />
+                    </span>
                     <h3 className="text-base font-semibold text-slate-900 truncate">
                       {src.name}
                     </h3>
                     <span
-                      className={`text-xs font-medium ${
-                        src.connected ? 'text-emerald-700' : 'text-slate-500'
+                      className={`text-xs font-semibold ${
+                        src.connected ? 'text-[#10b981]' : 'text-slate-400'
                       }`}
                     >
                       {src.connected ? 'Connected' : 'Disconnected'}
@@ -441,7 +451,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
                           type="button"
                           disabled={busy}
                           onClick={() => handleSaveEdit(src.id)}
-                          className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#5e72e4] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#4c60d3] disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" /> Save & Re-Extract
                         </button>
@@ -487,15 +497,15 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
               {normalizedAttributes.length} attributes ready for embedding
             </span>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <div className="notus-card overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-600">
-                  <th className="py-2.5 px-4">Source</th>
-                  <th className="py-2.5 px-4">Entity</th>
-                  <th className="py-2.5 px-4">Attribute</th>
-                  <th className="py-2.5 px-4">Normalized Type</th>
-                  <th className="py-2.5 px-4">Sample Values</th>
+                <tr className="notus-table-head text-[11px] font-semibold">
+                  <th className="py-3 px-4">Source</th>
+                  <th className="py-3 px-4">Entity</th>
+                  <th className="py-3 px-4">Attribute</th>
+                  <th className="py-3 px-4">Normalized Type</th>
+                  <th className="py-3 px-4">Sample Values</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
@@ -539,7 +549,7 @@ export const SourcesPanel: React.FC<SourcesPanelProps> = ({
             </h3>
             <span className="text-xs font-mono text-slate-500">{targetEntityName}</span>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
+          <div className="notus-card divide-y divide-slate-100">
             {targetFields.map((tf) => (
               <div key={tf.id} className="px-4 py-3">
                 <div className="flex items-baseline justify-between gap-2">

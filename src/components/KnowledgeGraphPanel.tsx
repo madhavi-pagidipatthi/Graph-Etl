@@ -24,11 +24,11 @@ interface PositionedNode extends KnowledgeGraphNode {
 }
 
 const NODE_COLORS: Record<KnowledgeGraphNode['kind'], { fill: string; stroke: string; text: string }> = {
-  source_db: { fill: '#EFF6FF', stroke: '#2563EB', text: '#1E3A8A' },
-  source_entity: { fill: '#F8FAFC', stroke: '#64748B', text: '#0F172A' },
-  source_attr: { fill: '#FFFFFF', stroke: '#94A3B8', text: '#0F172A' },
-  target_field: { fill: '#ECFDF5', stroke: '#16A34A', text: '#14532D' },
-  target_entity: { fill: '#0F172A', stroke: '#0F172A', text: '#FFFFFF' },
+  source_db: { fill: '#E0F2FE', stroke: '#0284C7', text: '#0C4A6E' },
+  source_entity: { fill: '#F1F5F9', stroke: '#64748B', text: '#1E293B' },
+  source_attr: { fill: '#FFFFFF', stroke: '#94A3B8', text: '#1E293B' },
+  target_field: { fill: '#ECFDF5', stroke: '#10B981', text: '#065F46' },
+  target_entity: { fill: '#324054', stroke: '#324054', text: '#FFFFFF' },
 };
 
 export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
@@ -122,13 +122,13 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="notus-card px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">
             04. Neo4j Knowledge Graph & Mapping Repository
           </h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
-            Stores approved schema alignments as graph nodes and typed relationships (<span className="font-mono">EQUIVALENT_TO</span> and cross-database <span className="font-mono">PEER_EQUIVALENT</span>) for reuse across ETL runs.
+          <p className="mt-1 text-xs text-slate-500 max-w-2xl">
+            Stores approved schema alignments as graph nodes and typed relationships (<span className="font-mono text-[#5e72e4]">EQUIVALENT_TO</span> and cross-database <span className="font-mono text-[#f97316]">PEER_EQUIVALENT</span>) for reuse across ETL runs.
           </p>
         </div>
 
@@ -142,15 +142,15 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
       </div>
 
       {/* Interactive SVG Graph Canvas */}
-      <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+      <div className="notus-card overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3 text-xs text-slate-600">
-          <div className="flex items-center gap-2 font-medium text-slate-800">
-            <Network className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center gap-2 font-semibold text-slate-800">
+            <Network className="h-4 w-4 text-[#0284c7]" />
             Schema Alignment Topology (Click any node or edge to inspect)
           </div>
           <div className="flex flex-wrap items-center gap-4 text-[11px]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-xs border border-blue-600 bg-blue-50" />
+              <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#0284c7] bg-sky-100" />
               Source DB
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -158,15 +158,19 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
               Source Attribute
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2.5 w-2.5 rounded-xs border border-emerald-600 bg-emerald-50" />
+              <span className="inline-block h-2.5 w-2.5 rounded-xs border border-[#10b981] bg-emerald-50" />
               Canonical Target Field
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-4 bg-blue-600" />
+              <span className="inline-block h-0.5 w-4 bg-[#5e72e4]" />
               EQUIVALENT_TO
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-4 border-t border-dashed border-amber-600" />
+              <span className="inline-block h-0.5 w-4 bg-[#ec4899]" />
+              Feedback Verified
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-0.5 w-4 border-t border-dashed border-[#f97316]" />
               PEER_EQUIVALENT
             </span>
           </div>
@@ -217,7 +221,7 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
                       key={edge.id}
                       d={pathD}
                       fill="none"
-                      stroke={isSelected || isConnectedToSelectedNode ? '#D97706' : '#F59E0B'}
+                      stroke={isSelected || isConnectedToSelectedNode ? '#EA580C' : '#F97316'}
                       strokeOpacity={isSelected || isConnectedToSelectedNode ? 0.95 : 0.45}
                       strokeWidth={isSelected ? 2.2 : 1.2}
                       strokeDasharray="4 3"
@@ -233,8 +237,8 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
                 const isEquiv = edge.relation === 'EQUIVALENT_TO';
                 const strokeColor = isEquiv
                   ? edge.learnedFromFeedback
-                    ? '#16A34A'
-                    : '#2563EB'
+                    ? '#EC4899'
+                    : '#5E72E4'
                   : '#CBD5E1';
 
                 const midX = (src.x + tgt.x) / 2;
@@ -286,7 +290,7 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
                       height={height}
                       rx={6}
                       fill={style.fill}
-                      stroke={isSelected ? '#2563EB' : style.stroke}
+                      stroke={isSelected ? '#0284C7' : style.stroke}
                       strokeWidth={isSelected ? 2 : 1}
                     />
                     <text
@@ -360,8 +364,8 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
 
       {/* Cypher Graph Query Inspector */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="space-y-3">
-          <h3 className="text-sm font-semibold text-slate-900">
+        <div className="notus-dark-card p-5 space-y-3">
+          <h3 className="text-sm font-semibold text-white">
             Cypher Triple Query
           </h3>
           <div className="relative">
@@ -371,23 +375,23 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
               value={queryTerm}
               onChange={(e) => setQueryTerm(e.target.value)}
               placeholder="Search node, field, or relation..."
-              className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-2 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-lg border-0 bg-white pl-8 pr-3 py-2 text-xs text-slate-900 focus:ring-2 focus:ring-[#0ea5e9] focus:outline-none"
             />
           </div>
-          <pre className="overflow-x-auto rounded-lg border border-slate-200 bg-slate-900 p-3.5 font-mono text-[11px] text-slate-100 leading-relaxed">
+          <pre className="overflow-x-auto rounded-lg border border-slate-600/70 bg-slate-900/60 p-3.5 font-mono text-[11px] text-sky-100 leading-relaxed">
             {queryResult?.cypherPreview ??
               'MATCH (s)-[r:EQUIVALENT_TO]->(o) RETURN s, r, o;'}
           </pre>
         </div>
 
-        <div className="lg:col-span-2 overflow-x-auto rounded-lg border border-slate-200 bg-white max-h-72">
+        <div className="notus-card lg:col-span-2 overflow-x-auto max-h-72">
           <table className="w-full text-left border-collapse">
-            <thead className="sticky top-0 bg-slate-50 border-b border-slate-200">
-              <tr className="text-xs font-medium text-slate-600">
-                <th className="py-2.5 px-4">Subject Node</th>
-                <th className="py-2.5 px-4">Relationship</th>
-                <th className="py-2.5 px-4">Object Node</th>
-                <th className="py-2.5 px-4 text-right">Confidence</th>
+            <thead className="sticky top-0 bg-slate-50">
+              <tr className="notus-table-head text-[11px] font-semibold">
+                <th className="py-3 px-4">Subject Node</th>
+                <th className="py-3 px-4">Relationship</th>
+                <th className="py-3 px-4">Object Node</th>
+                <th className="py-3 px-4 text-right">Confidence</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
@@ -401,7 +405,7 @@ export const KnowledgeGraphPanel: React.FC<KnowledgeGraphPanelProps> = ({
                 queryResult.triples.slice(0, 40).map((t, idx) => (
                   <tr key={idx} className="hover:bg-slate-50">
                     <td className="py-2 px-4 font-mono text-slate-800">{t.subject}</td>
-                    <td className="py-2 px-4 font-mono text-blue-700">{t.predicate}</td>
+                    <td className="py-2 px-4 font-mono text-[#5e72e4] font-medium">{t.predicate}</td>
                     <td className="py-2 px-4 font-mono text-slate-800">{t.object}</td>
                     <td className="py-2 px-4 text-right font-mono tabular-nums text-slate-600">
                       {t.confidence !== undefined

@@ -65,35 +65,35 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
     switch (status) {
       case 'auto_approved':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#10b981]">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             Auto-Approved
           </span>
         );
       case 'approved':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#10b981]">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             Human Approved
           </span>
         );
       case 'remapped':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e72e4]">
             <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
             Human Remapped
           </span>
         );
       case 'needs_review':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#f97316]">
             <Clock className="h-3.5 w-3.5 shrink-0" />
             Needs Review
           </span>
         );
       case 'rejected':
         return (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#ef4444]">
             <XCircle className="h-3.5 w-3.5 shrink-0" />
             Rejected / No Match
           </span>
@@ -101,16 +101,30 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
     }
   };
 
+  const confidenceBarColor = (status: CandidateMatch['status']) => {
+    switch (status) {
+      case 'auto_approved':
+      case 'approved':
+        return 'bg-[#10b981]';
+      case 'remapped':
+        return 'bg-[#5e72e4]';
+      case 'needs_review':
+        return 'bg-[#f97316]';
+      case 'rejected':
+        return 'bg-[#ef4444]';
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
+      <div className="notus-card px-6 py-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">
             02. Semantic Embeddings, Vector Search & LLM Ranking
           </h2>
-          <p className="mt-1 text-sm text-slate-600 max-w-2xl">
+          <p className="mt-1 text-xs text-slate-500 max-w-2xl">
             Embeds normalized attributes with Gemini Embeddings, retrieves top-3 candidates via cosine vector similarity, re-ranks contextually using Gemini, and routes uncertain matches below threshold{' '}
-            <span className="font-mono tabular-nums font-medium text-slate-900">
+            <span className="font-mono tabular-nums font-semibold text-[#0284c7]">
               {confidenceThreshold.toFixed(2)}
             </span>{' '}
             to human review.
@@ -122,7 +136,7 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
             <button
               type="button"
               onClick={onJumpToReview}
-              className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100 whitespace-nowrap"
+              className="rounded-md bg-[#f97316] px-3.5 py-2 text-xs font-semibold text-white hover:bg-orange-600 whitespace-nowrap transition-colors"
             >
               Verify {counts.needs_review} Uncertain
             </button>
@@ -131,7 +145,7 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
             type="button"
             disabled={matchingBusy || userRole === 'viewer' || attributes.length === 0}
             onClick={onRunMatching}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-md bg-[#5e72e4] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#4c60d3] disabled:opacity-50 whitespace-nowrap transition-colors"
           >
             <Play className="h-3.5 w-3.5" />
             {matchingBusy ? 'Running AI Pipeline...' : matches.length > 0 ? 'Re-run Semantic Match' : 'Run Semantic Match'}
@@ -141,18 +155,18 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
 
       {/* Empty State */}
       {!matchingBusy && matches.length === 0 && (
-        <div className="rounded-lg border border-slate-200 bg-white p-10 text-center">
+        <div className="notus-card p-10 text-center">
           <h3 className="text-base font-semibold text-slate-900">
             Semantic Matching Not Yet Executed
           </h3>
-          <p className="mt-2 text-sm text-slate-600 max-w-lg mx-auto">
+          <p className="mt-2 text-sm text-slate-500 max-w-lg mx-auto">
             {attributes.length} normalized attributes are extracted across your connected databases. Run the semantic matching pipeline to compute vector embeddings, cosine similarity candidates, and LLM confidence scores.
           </p>
           <button
             type="button"
             disabled={userRole === 'viewer' || attributes.length === 0}
             onClick={onRunMatching}
-            className="mt-5 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="mt-5 inline-flex items-center gap-2 rounded-md bg-[#5e72e4] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#4c60d3] disabled:opacity-50"
           >
             <Play className="h-3.5 w-3.5" />
             Run Embeddings & LLM Ranking
@@ -179,7 +193,7 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
         <>
           {/* Filter Controls & Search */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-white p-1 shadow-xs">
               {(
                 [
                   ['all', `All (${counts.all})`],
@@ -195,8 +209,8 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
                   onClick={() => setFilter(key)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap ${
                     filter === key
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#0284c7] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`}
                 >
                   {label}
@@ -211,23 +225,23 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Filter attributes or targets..."
-                className="w-full rounded-lg border border-slate-200 bg-white pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-blue-600 focus:outline-none"
+                className="w-full rounded-lg border-0 bg-white pl-8 pr-3 py-2 text-xs text-slate-900 shadow-xs focus:ring-2 focus:ring-[#0284c7] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
             {/* Matches Table */}
-            <div className="xl:col-span-2 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+            <div className="notus-card xl:col-span-2 overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-600">
-                    <th className="py-2.5 px-4">Source Attribute</th>
-                    <th className="py-2.5 px-4">Target Field</th>
-                    <th className="py-2.5 px-3 text-right">Vector</th>
-                    <th className="py-2.5 px-3 text-right">LLM</th>
-                    <th className="py-2.5 px-3 text-right">Confidence</th>
-                    <th className="py-2.5 px-4">Status</th>
+                  <tr className="notus-table-head text-[11px] font-semibold">
+                    <th className="py-3 px-4">Source Attribute</th>
+                    <th className="py-3 px-4">Target Field</th>
+                    <th className="py-3 px-3 text-right">Vector</th>
+                    <th className="py-3 px-3 text-right">LLM</th>
+                    <th className="py-3 px-3 text-right">Confidence</th>
+                    <th className="py-3 px-4">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
@@ -272,11 +286,19 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
                             {(m.llmScore * 100).toFixed(1)}%
                           </td>
                           <td className="py-2.5 px-3 text-right font-mono tabular-nums font-semibold text-slate-900">
-                            {(m.combinedConfidence * 100).toFixed(1)}%
+                            <div className="flex items-center justify-end gap-2">
+                              <span>{(m.combinedConfidence * 100).toFixed(0)}%</span>
+                              <div className="hidden sm:block h-1.5 w-14 overflow-hidden rounded-full bg-slate-200">
+                                <div
+                                  className={`h-full rounded-full ${confidenceBarColor(m.status)}`}
+                                  style={{ width: `${Math.round(m.combinedConfidence * 100)}%` }}
+                                />
+                              </div>
+                            </div>
                             {m.feedbackBoost !== 0 && (
                               <span
                                 className={`block text-[10px] ${
-                                  m.feedbackBoost > 0 ? 'text-emerald-600' : 'text-red-600'
+                                  m.feedbackBoost > 0 ? 'text-[#10b981]' : 'text-[#ef4444]'
                                 }`}
                               >
                                 {m.feedbackBoost > 0 ? '+' : ''}
@@ -295,42 +317,42 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
               </table>
             </div>
 
-            {/* Candidate Inspector */}
-            <div className="rounded-lg border border-slate-200 bg-white p-5 space-y-5 h-fit">
+            {/* Candidate Inspector (Notus dark navy-slate focal card) */}
+            <div className="notus-dark-card p-5 space-y-5 h-fit text-slate-100">
               {selectedMatch ? (
                 <>
-                  <div className="border-b border-slate-100 pb-3">
-                    <div className="text-xs text-slate-500">
+                  <div className="border-b border-slate-600/70 pb-3">
+                    <div className="text-xs text-slate-300">
                       {selectedMatch.sourceName} · {selectedMatch.entityName}
                     </div>
-                    <h3 className="mt-0.5 font-mono text-base font-semibold text-slate-900">
+                    <h3 className="mt-0.5 font-mono text-base font-semibold text-white">
                       {selectedMatch.fieldName}
                     </h3>
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-xs font-medium text-slate-700">
+                    <div className="text-xs font-medium text-sky-300">
                       LLM Contextual Rationale
                     </div>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-slate-200 leading-relaxed">
                       {selectedMatch.rationale}
                     </p>
                   </div>
 
                   <div className="space-y-2">
-                    <div className="text-xs font-medium text-slate-700">
+                    <div className="text-xs font-medium text-sky-300">
                       Top-3 Vector Index Candidates
                     </div>
-                    <div className="divide-y divide-slate-100 rounded-md border border-slate-200">
+                    <div className="divide-y divide-slate-600/60 rounded-md border border-slate-600/70 bg-slate-800/40">
                       {selectedMatch.topVectorCandidates.map((cand, idx) => (
                         <div
                           key={cand.targetFieldId}
                           className="flex items-center justify-between px-3 py-2 text-xs"
                         >
-                          <span className="font-mono text-slate-800">
+                          <span className="font-mono text-white">
                             {idx + 1}. {cand.targetFieldName}
                           </span>
-                          <span className="font-mono tabular-nums text-slate-600">
+                          <span className="font-mono tabular-nums text-pink-300">
                             {(cand.vectorSimilarity * 100).toFixed(1)}%
                           </span>
                         </div>
@@ -338,22 +360,24 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs">
+                  <div className="grid grid-cols-2 gap-3 border-t border-slate-600/70 pt-3 text-xs">
                     <div>
-                      <div className="text-slate-500">Transform Rule</div>
-                      <div className="mt-0.5 font-mono font-medium text-slate-900">
+                      <div className="text-slate-400">Transform Rule</div>
+                      <div className="mt-0.5 font-mono font-medium text-white">
                         {selectedMatch.transformationRule}
                       </div>
                     </div>
                     <div>
-                      <div className="text-slate-500">Decision</div>
-                      <div className="mt-0.5">{renderStatus(selectedMatch.status)}</div>
+                      <div className="text-slate-400">Decision</div>
+                      <div className="mt-0.5 rounded bg-white px-2 py-0.5 inline-flex">
+                        {renderStatus(selectedMatch.status)}
+                      </div>
                     </div>
                   </div>
 
                   {selectedMatch.status === 'needs_review' && (
-                    <div className="flex items-start gap-2 rounded-md bg-amber-50 p-3 text-xs text-amber-900">
-                      <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-2 rounded-md bg-orange-500/20 border border-orange-400/40 p-3 text-xs text-orange-100">
+                      <AlertCircle className="h-4 w-4 text-orange-300 shrink-0 mt-0.5" />
                       <div>
                         Confidence {(selectedMatch.combinedConfidence * 100).toFixed(1)}% is below threshold {(confidenceThreshold * 100).toFixed(0)}%. Verify this mapping in the Review Queue before ETL execution.
                       </div>
@@ -361,7 +385,7 @@ export const MatchingPipelinePanel: React.FC<MatchingPipelinePanelProps> = ({
                   )}
                 </>
               ) : (
-                <div className="text-xs text-slate-500 py-8 text-center">
+                <div className="text-xs text-slate-300 py-8 text-center">
                   Select a row to inspect vector candidates and LLM reasoning.
                 </div>
               )}
